@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../../source/repos/Poker/PokerLibrary/PokerLibrary.csproj" />
+  <Project Path="WebPoker/WebPoker.csproj" />
+</Solution>
