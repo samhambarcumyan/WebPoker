@@ -1,3 +1,14 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel;
+using PokerLibrary;
+using PokerLibrary.Data;
+using WebPoker.DataBaseContext;
+using WebPoker.Models;
+using WebPoker.PatchRequests;
+using WebPoker.PostRecord;
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using WebPoker.Models;
@@ -28,6 +39,35 @@ namespace WebPoker.Controllers
             _updater = updater;
             _deleter = deleter;
         }
+        private readonly PokerDbContext _context;
+        [HttpGet("list")]
+        public async Task<IActionResult> GetPlayers()
+        {
+            var players = await DbManager.GetAllPlayer();
+            var result = players.Select(player => new
+            {
+                Id = player.id,
+                player.FirstName,
+                player.LastName,
+                Balance = player.balance,
+            }).ToList();
+            return Ok(result);
+        }
+        [HttpGet("list/{id:int}")]
+        public async Task<IActionResult> SearchPlayerById(int id)
+        {
+
+            var (player, error) = await DbManager.SearchPlayerById(id);
+            if (player is null)
+                return NotFound(error);
+
+            return Ok(new
+            {
+                Id = player.id,
+                player.FirstName,
+                player.LastName,
+                Balance = player.balance,
+            });
 
         [HttpGet]
         public async Task<IActionResult> GetPlayers()
@@ -43,6 +83,7 @@ namespace WebPoker.Controllers
                 string.IsNullOrWhiteSpace(request.Password))
             {
                 return BadRequest("Invalid Nickname or Password");
+            var player = new WebPoker.Models.Player()
             }
 
             var player = new Player
@@ -50,13 +91,20 @@ namespace WebPoker.Controllers
                 Nickname = request.Nickname.Trim()
             };
 
-            var hasher = new PasswordHasher<Player>();
+            var hasher = new PasswordHasher<WebPoker.Models.Player>();
             player.Password = hasher.HashPassword(player, request.Password);
 
             var createdPlayer = await _creator.CreateAsync(player);
             return StatusCode(StatusCodes.Status201Created, createdPlayer);
         }
 
+        [HttpDelete("list/{id:int}")]
+        public async Task<IActionResult> DeletePlayer(int id)
+        {
+            if (await DbManager.RemovePlayerFromDb(id))
+                return NoContent();
+
+            return NotFound();
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeletePlayer(int id)
         {
@@ -99,7 +147,7 @@ namespace WebPoker.Controllers
             if (player is null)
                 return NotFound();
 
-            var hasher = new PasswordHasher<Player>();
+            var hasher = new PasswordHasher<WebPoker.Models.Player>();
             var storedHash = player.Password;
 
             if (string.IsNullOrEmpty(storedHash) ||
@@ -114,5 +162,9 @@ namespace WebPoker.Controllers
 
             return NoContent();
         }
+
+
+
+
     }
 }
