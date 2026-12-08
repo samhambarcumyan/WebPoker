@@ -25,4 +25,8 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\PokerLibrary\PokerLibrary.csproj" />
+  </ItemGroup>
+
 </Project>
