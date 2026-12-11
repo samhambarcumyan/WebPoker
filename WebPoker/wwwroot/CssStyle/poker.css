@@ -50,3 +50,5 @@ form p { margin: 0; }
 .stats dd { margin: .1rem 0; font: 1.4rem Georgia, serif; font-variant-numeric: tabular-nums; }
 #account button:disabled { cursor: default; }
 #table-note { display: block; margin-top: .4rem; }
+
+.join-table{display:inline-block;padding:.8rem 1.4rem;border-radius:.5rem;background:#ebc58b;color:#182019;text-decoration:none;font-weight:650}
