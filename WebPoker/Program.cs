@@ -7,6 +7,7 @@ using WebPoker.RepositoryInterfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
+builder.Services.AddSingleton<PokerLibrary.PracticeTable>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
